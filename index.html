@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PORTFOLIO — 株式管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+
+:root {
+  --bg:       #080b0f;
+  --bg2:      #0d1117;
+  --bg3:      #131820;
+  --bg4:      #1a2030;
+  --border:   #1c2333;
+  --border2:  #252e42;
+  --accent:   #e8c547;
+  --accent2:  #4a9eff;
+  --green:    #3ddba0;
+  --red:      #ff5566;
+  --text:     #d4d8e2;
+  --muted:    #3e4a60;
+  --muted2:   #68788f;
+  --sidebar-w: 240px;
+  --font-d: 'Barlow Condensed', sans-serif;
+  --font-m: 'IBM Plex Mono', monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-m);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  transition: transform 0.25s ease;
+}
+.sidebar-logo {
+  padding: 1.4rem 1.2rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  font-family: var(--font-d);
+  font-weight: 800; font-size: 1.5rem;
+  letter-spacing: 0.1em; color: var(--accent);
+  text-transform: uppercase; line-height: 1;
+}
+.logo-sub { font-size: 0.6rem; color: var(--muted2); letter-spacing: 0.08em; margin-top: 0.25rem; }
+
+.sidebar-section { padding: 0.8rem 0.9rem 0.4rem; }
+.sidebar-section-label {
+  font-size: 0.55rem; text-transform: uppercase;
+  letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.5rem;
+}
+
+.pf-all-btn {
+  width: 100%;
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px; border: none;
+  background: transparent; color: var(--muted2);
+  font-family: var(--font-m); font-size: 0.75rem;
+  cursor: pointer; transition: all 0.12s; text-align: left; margin-bottom: 0.2rem;
+}
+.pf-all-btn:hover { background: var(--bg3); color: var(--text); }
+.pf-all-btn.active { background: var(--bg4); color: var(--accent); }
+
+.pf-list { flex: 1; overflow-y: auto; padding: 0 0.9rem; }
+.pf-list::-webkit-scrollbar { width: 4px; }
+.pf-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.pf-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 0.8rem; border-radius: 6px;
+  cursor: pointer; transition: all 0.12s;
+  position: relative; margin-bottom: 0.15rem;
+  border: 1px solid transparent;
+}
+.pf-item:hover { background: var(--bg3); }
+.pf-item.active { background: var(--bg4); border-color: var(--border2); }
+.pf-color-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pf-item-name {
+  flex: 1; font-size: 0.75rem; color: var(--muted2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.12s;
+}
+.pf-item.active .pf-item-name { color: var(--text); }
+.pf-item-pnl { font-size: 0.65rem; white-space: nowrap; flex-shrink: 0; }
+.pf-item-actions { display: none; gap: 0.2rem; position: absolute; right: 0.4rem; }
+.pf-item:hover .pf-item-actions { display: flex; }
+.pf-item:hover .pf-item-pnl { display: none; }
+.pf-action-btn {
+  background: transparent; border: none; color: var(--muted2);
+  cursor: pointer; font-size: 0.65rem; padding: 0.15rem 0.3rem;
+  border-radius: 3px; transition: all 0.1s;
+}
+.pf-action-btn:hover { background: var(--bg4); color: var(--text); }
+.pf-action-btn.del:hover { color: var(--red); }
+
+.pf-add-wrap { padding: 0.7rem 0.9rem; border-top: 1px solid var(--border); }
+.btn-pf-add {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.6rem; border-radius: 6px;
+  border: 1px dashed var(--border2); background: transparent;
+  color: var(--muted2); font-family: var(--font-m); font-size: 0.7rem;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-pf-add:hover { border-color: var(--accent); color: var(--accent); background: rgba(232,197,71,0.04); }
+
+.fx-strip {
+  padding: 0.7rem 0.9rem; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+.fx-strip-label { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.fx-row { display: flex; align-items: center; gap: 0.4rem; }
+.fx-row input {
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--border2);
+  color: var(--accent); font-family: var(--font-m);
+  font-size: 0.85rem; font-weight: 500;
+  width: 76px; outline: none;
+  padding: 0.05rem 0.1rem; text-align: right;
+}
+.fx-row input:focus { border-bottom-color: var(--accent); }
+.fx-row span { font-size: 0.65rem; color: var(--muted2); }
+
+.sidebar-toggle {
+  display: none;
+  position: fixed; top: 0.9rem; left: 0.9rem;
+  z-index: 200; background: var(--bg2);
+  border: 1px solid var(--border2); border-radius: 6px;
+  padding: 0.5rem 0.7rem; cursor: pointer;
+  font-size: 1rem; color: var(--muted2);
+}
+
+/* ── MAIN ── */
+.main {
+  flex: 1; margin-left: var(--sidebar-w);
+  padding: 1.5rem 1.8rem 4rem;
+  position: relative; z-index: 1; min-width: 0;
+}
+
+.topbar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.8rem; gap: 1rem;
+  flex-wrap: wrap; min-height: 2.5rem;
+}
+.view-title { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.view-name {
+  font-family: var(--font-d); font-weight: 700;
+  font-size: 1.6rem; letter-spacing: 0.05em;
+  color: var(--text); line-height: 1;
+}
+.view-name-input {
+  font-family: var(--font-d); font-weight: 700;
+  font-size: 1.6rem; letter-spacing: 0.05em;
+  color: var(--text); background: transparent;
+  border: none; border-bottom: 2px solid var(--accent);
+  outline: none; padding: 0; width: 280px; max-width: 60vw; display: none;
+}
+.rename-btn {
+  background: transparent; border: none;
+  color: var(--muted); cursor: pointer;
+  font-size: 0.7rem; padding: 0.2rem 0.4rem;
+  border-radius: 3px; transition: color 0.1s;
+}
+.rename-btn:hover { color: var(--accent); }
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.last-update { font-size: 0.62rem; color: var(--muted); }
+.last-update span { color: var(--muted2); }
+
+/* ── SUMMARY ── */
+.summary {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; margin-bottom: 1.5rem;
+}
+.sum-card {
+  background: var(--bg2); padding: 1.1rem 1.4rem;
+  position: relative; transition: background 0.15s;
+}
+.sum-card:hover { background: var(--bg3); }
+.sum-card::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 1.4rem; right: 1.4rem;
+  height: 2px; background: var(--border2); border-radius: 2px;
+}
+.sum-card.is-gain::after { background: var(--green); }
+.sum-card.is-loss::after { background: var(--red); }
+.sum-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.45rem; }
+.sum-value { font-family: var(--font-d); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.1; color: var(--text); }
+.sum-value.gain { color: var(--green); }
+.sum-value.loss { color: var(--red); }
+.sum-sub { font-size: 0.65rem; color: var(--muted2); margin-top: 0.25rem; }
+
+/* ── OVERVIEW CARDS ── */
+.overview-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1rem; margin-bottom: 2rem;
+}
+.ov-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.2rem 1.4rem;
+  cursor: pointer; transition: all 0.15s;
+  position: relative; overflow: hidden;
+}
+.ov-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.ov-card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.ov-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.ov-card-name {
+  font-family: var(--font-d); font-size: 1.05rem; font-weight: 700;
+  letter-spacing: 0.04em; color: var(--text);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.ov-card-count {
+  font-size: 0.62rem; color: var(--muted2);
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 0.1rem 0.4rem;
+}
+.ov-card-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
+.ov-card-row-label { font-size: 0.62rem; color: var(--muted2); }
+.ov-card-row-val { font-size: 0.8rem; color: var(--text); }
+.ov-card-pnl {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--border);
+}
+.ov-pnl-val { font-family: var(--font-d); font-size: 1.1rem; font-weight: 700; }
+.ov-goto { font-size: 0.65rem; color: var(--muted2); }
+
+/* ── TOOLBAR ── */
+.toolbar { display: flex; gap: 0.65rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+.btn {
+  font-family: var(--font-m); font-size: 0.7rem; font-weight: 500;
+  letter-spacing: 0.04em; padding: 0.52rem 1rem; border-radius: 6px;
+  border: none; cursor: pointer; transition: all 0.14s;
+  display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
+}
+.btn-add { background: var(--accent); color: #000; }
+.btn-add:hover { background: #f0d050; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(232,197,71,0.2); }
+.btn-refresh { background: var(--bg2); color: var(--text); border: 1px solid var(--border2); }
+.btn-refresh:hover { border-color: var(--accent2); color: var(--accent2); }
+.btn-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-del-pf { background: transparent; border: 1px solid var(--border2); color: var(--muted2); margin-left: auto; }
+.btn-del-pf:hover { border-color: var(--red); color: var(--red); }
+
+.btn-sm {
+  font-family: var(--font-m); font-size: 0.63rem;
+  padding: 0.28rem 0.6rem; border-radius: 4px;
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--muted2); cursor: pointer; transition: all 0.1s;
+}
+.btn-sm:hover { border-color: var(--accent2); color: var(--accent2); }
+.btn-sm.del:hover { border-color: var(--red); color: var(--red); }
+
+.spin {
+  width: 11px; height: 11px;
+  border: 1.5px solid var(--border2); border-top-color: var(--accent2);
+  border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TABLE ── */
+.table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: auto; background: var(--bg2); }
+table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+thead { background: var(--bg3); position: sticky; top: 0; z-index: 2; }
+th {
+  padding: 0.75rem 0.9rem; text-align: right;
+  font-size: 0.56rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted);
+  font-weight: 400; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+th:first-child { text-align: left; padding-left: 1.3rem; }
+th:nth-child(2) { text-align: left; }
+th:last-child { text-align: center; }
+td {
+  padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--border);
+  white-space: nowrap; text-align: right; vertical-align: middle;
+}
+td:first-child { text-align: left; padding-left: 1.3rem; }
+td:nth-child(2) { text-align: left; }
+td:last-child { text-align: center; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.1s; animation: rowIn 0.25s ease both; }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+tbody tr:hover { background: var(--bg3); }
+
+.ticker-cell { display: flex; flex-direction: column; gap: 0.15rem; }
+.ticker-sym { font-family: var(--font-d); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.05em; color: var(--accent2); }
+.ticker-badge {
+  display: inline-block; font-size: 0.52rem;
+  padding: 0.1rem 0.35rem; border-radius: 3px; letter-spacing: 0.07em; width: fit-content;
+}
+.badge-JP    { background: rgba(74,158,255,0.1);  color: var(--accent2); border: 1px solid rgba(74,158,255,0.18); }
+.badge-US    { background: rgba(61,219,160,0.09); color: var(--green);   border: 1px solid rgba(61,219,160,0.18); }
+.badge-ETF   { background: rgba(232,197,71,0.08); color: var(--accent);  border: 1px solid rgba(232,197,71,0.18); }
+.badge-JRETF { background: rgba(74,158,255,0.08); color: #8ab4f8;        border: 1px solid rgba(74,158,255,0.15); }
+
+.name-cell { color: var(--muted2); font-size: 0.73rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.num { font-variant-numeric: tabular-nums; }
+.price-loading { color: var(--muted); font-style: italic; font-size: 0.68rem; }
+.gain { color: var(--green); }
+.loss { color: var(--red); }
+
+.pnl-bar-wrap { display: flex; align-items: center; gap: 0.45rem; justify-content: flex-end; }
+.pnl-bar { height: 3px; border-radius: 2px; width: 36px; background: var(--border2); overflow: hidden; flex-shrink: 0; }
+.pnl-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+.empty-state { text-align: center; padding: 4rem 2rem; }
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; opacity: 0.3; }
+.empty-text { color: var(--muted2); font-size: 0.78rem; line-height: 1.9; }
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+  backdrop-filter: blur(6px); z-index: 300;
+  display: none; align-items: center; justify-content: center; padding: 1rem;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 1.8rem;
+  width: 100%; max-width: 430px;
+  animation: modalIn 0.18s ease both;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(.95) translateY(8px); } to { opacity:1; transform: scale(1) translateY(0); } }
+.modal-title {
+  font-family: var(--font-d); font-size: 1.3rem; font-weight: 700;
+  letter-spacing: 0.06em; color: var(--accent); margin-bottom: 1.4rem; text-transform: uppercase;
+}
+.field { margin-bottom: 1rem; }
+.field label {
+  display: block; font-size: 0.58rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted2); margin-bottom: 0.35rem;
+}
+.field input, .field select {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 0.6rem 0.8rem; color: var(--text);
+  font-family: var(--font-m); font-size: 0.8rem; outline: none;
+  transition: border-color 0.14s; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field select option { background: var(--bg3); }
+.field-hint { font-size: 0.58rem; color: var(--muted); margin-top: 0.28rem; }
+.row-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 1.6rem; }
+.btn-cancel {
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted2); font-family: var(--font-m); font-size: 0.7rem;
+  padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.12s;
+}
+.btn-cancel:hover { border-color: var(--muted2); color: var(--text); }
+.btn-submit {
+  background: var(--accent); border: none; color: #000;
+  font-family: var(--font-m); font-size: 0.7rem; font-weight: 500;
+  padding: 0.5rem 1.3rem; border-radius: 6px; cursor: pointer; transition: all 0.14s;
+}
+.btn-submit:hover { background: #f0d050; }
+.error-msg { color: var(--red); font-size: 0.62rem; margin-top: 0.25rem; display: none; }
+.error-msg.show { display: block; }
+
+/* api key strip */
+.api-strip {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
+.api-strip-top { display: flex; align-items: center; justify-content: space-between; }
+.api-help-btn {
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted2); border-radius: 50%;
+  width: 16px; height: 16px; font-size: 0.6rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.1s; flex-shrink: 0;
+}
+.api-help-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.api-input-row { display: flex; align-items: center; gap: 0.4rem; }
+.api-input-row input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 5px; padding: 0.4rem 0.6rem;
+  color: var(--text); font-family: var(--font-m); font-size: 0.68rem;
+  outline: none; transition: border-color 0.14s; min-width: 0;
+}
+.api-input-row input:focus { border-color: var(--accent2); }
+.api-status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--muted); flex-shrink: 0;
+  transition: background 0.3s;
+}
+.api-status-dot.ok   { background: var(--green); }
+.api-status-dot.fail { background: var(--red); }
+.api-status-dot.busy { background: var(--accent); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.api-help-box {
+  background: var(--bg4); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 0.6rem 0.7rem;
+  font-size: 0.62rem; color: var(--muted2); line-height: 1.7;
+}
+.api-help-box a { color: var(--accent2); text-decoration: none; }
+.api-help-box a:hover { text-decoration: underline; }
+.api-help-box ol { padding-left: 1rem; }
+
+/* ticker lookup */
+.ticker-input-row { display: flex; gap: 0.5rem; align-items: stretch; }
+.ticker-input-row input { flex: 1; }
+.btn-lookup {
+  font-family: var(--font-m); font-size: 0.68rem; font-weight: 500;
+  padding: 0 0.85rem; border-radius: 6px;
+  border: 1px solid var(--border2); background: var(--bg4);
+  color: var(--accent2); cursor: pointer; transition: all 0.14s;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  white-space: nowrap; flex-shrink: 0;
+}
+.btn-lookup:hover { border-color: var(--accent2); background: rgba(74,158,255,0.1); }
+.btn-lookup:disabled { opacity: 0.5; cursor: not-allowed; }
+.lookup-status {
+  font-size: 0.6rem; margin-top: 0.3rem; min-height: 0.9rem;
+  transition: all 0.2s;
+}
+.lookup-status.ok   { color: var(--green); }
+.lookup-status.fail { color: var(--red); }
+.lookup-status.info { color: var(--muted2); }
+
+.color-picker { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.color-opt {
+  width: 22px; height: 22px; border-radius: 50%;
+  cursor: pointer; border: 2px solid transparent;
+  transition: all 0.1s; flex-shrink: 0;
+}
+.color-opt.selected { border-color: var(--text); transform: scale(1.15); }
+
+/* ── RESPONSIVE ── */
+/* summary: デフォルト6列、中画面3列、小画面2列、モバイル1列 */
+.summary { grid-template-columns: repeat(6, 1fr) !important; }
+@media (max-width: 1200px) { .summary { grid-template-columns: repeat(3, 1fr) !important; } }
+@media (max-width: 960px)  { .summary { grid-template-columns: repeat(2, 1fr) !important; } }
+@media (max-width: 700px)  { :root { --sidebar-w: 200px; } .main { padding: 1rem 1rem 3rem; } }
+@media (max-width: 580px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.5); }
+  .sidebar-toggle { display: block; }
+  .main { margin-left: 0; padding-top: 3.5rem; }
+  .summary { grid-template-columns: repeat(2, 1fr) !important; }
+  .hide-mobile { display: none; }
+  th, td { padding: 0.65rem 0.5rem; }
+  th:first-child, td:first-child { padding-left: 0.7rem; }
+}
+
+/* ── SYNC STATUS STRIP ── */
+.sync-strip {
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.sync-strip-row {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.sync-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted); flex-shrink: 0;
+  transition: background 0.4s;
+}
+.sync-dot.connected   { background: var(--green); }
+.sync-dot.syncing     { background: var(--accent); animation: pulse 1s infinite; }
+.sync-dot.error       { background: var(--red); }
+.sync-label {
+  font-size: 0.6rem; color: var(--muted2);
+  letter-spacing: 0.08em; text-transform: uppercase; flex: 1;
+}
+.sync-time {
+  font-size: 0.58rem; color: var(--muted);
+}
+
+/* ── LOCK SCREEN ── */
+.lock-screen {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0; padding: 2rem;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.lock-logo {
+  font-family: var(--font-d); font-weight: 800; font-size: 2rem;
+  letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+.lock-sub { font-size: 0.65rem; color: var(--muted2); letter-spacing: 0.1em; margin-bottom: 2.5rem; }
+.lock-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--bg3); border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 1.6rem; font-weight: 700;
+  color: var(--accent); margin-bottom: 0.75rem;
+  letter-spacing: 0.05em;
+}
+.lock-username { font-size: 0.85rem; color: var(--text); margin-bottom: 2rem; letter-spacing: 0.05em; }
+.pin-dots {
+  display: flex; gap: 0.75rem; margin-bottom: 1.5rem;
+}
+.pin-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--border2); background: transparent;
+  transition: all 0.15s;
+}
+.pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+.pin-dot.error  { background: var(--red);    border-color: var(--red); animation: shake 0.3s ease; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-4px)} 40%,80%{transform:translateX(4px)}
+}
+.pin-keypad {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem; width: 200px;
+}
+.pin-key {
+  aspect-ratio: 1; border-radius: 50%;
+  background: var(--bg2); border: 1px solid var(--border2);
+  color: var(--text); font-family: var(--font-d);
+  font-size: 1.2rem; font-weight: 600;
+  cursor: pointer; transition: all 0.1s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pin-key:hover  { background: var(--bg3); border-color: var(--border2); }
+.pin-key:active { background: var(--bg4); transform: scale(0.94); }
+.pin-key.del    { font-size: 1rem; color: var(--muted2); }
+.pin-key.empty  { visibility: hidden; cursor: default; }
+.lock-hint { font-size: 0.62rem; color: var(--muted); margin-top: 1.2rem; }
+
+/* ── PROFILE (sidebar top) ── */
+.sidebar-profile {
+  padding: 1rem 1.2rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.75rem;
+  cursor: pointer; transition: background 0.15s;
+}
+.sidebar-profile:hover { background: var(--bg3); }
+.profile-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: var(--bg4); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 1rem; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.04em;
+}
+.profile-info { flex: 1; min-width: 0; }
+.profile-name {
+  font-size: 0.8rem; color: var(--text); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.profile-label { font-size: 0.58rem; color: var(--muted2); margin-top: 0.1rem; letter-spacing: 0.06em; }
+.profile-gear { font-size: 0.8rem; color: var(--muted); flex-shrink: 0; }
+.sidebar-profile:hover .profile-gear { color: var(--accent2); }
+
+/* ── SETTINGS MODAL ── */
+.settings-modal { max-width: 380px; }
+.settings-section {
+  border: 1px solid var(--border2); border-radius: 8px;
+  overflow: hidden; margin-bottom: 1rem;
+}
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.85rem 1rem; gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row-left { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.settings-row-label { font-size: 0.72rem; color: var(--text); }
+.settings-row-sub   { font-size: 0.6rem; color: var(--muted2); }
+.settings-row-val   { font-size: 0.72rem; color: var(--accent); font-weight: 500; flex-shrink: 0; }
+.btn-settings-action {
+  font-family: var(--font-m); font-size: 0.65rem;
+  padding: 0.35rem 0.8rem; border-radius: 5px;
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--muted2); cursor: pointer; transition: all 0.12s;
+  white-space: nowrap; flex-shrink: 0;
+}
+.btn-settings-action:hover       { border-color: var(--accent2); color: var(--accent2); }
+.btn-settings-action.danger:hover{ border-color: var(--red);    color: var(--red); }
+
+/* PIN setup modal */
+.pin-setup-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.pin-setup-dots { display: flex; gap: 0.65rem; margin: 1rem 0 1.2rem; }
+.pin-setup-keypad {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem; width: 180px; margin-bottom: 0.5rem;
+}
+.pin-setup-hint { font-size: 0.62rem; color: var(--muted2); margin-top: 0.5rem; text-align: center; }
+
+</style>
+</head>
+<body>
+
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen" class="lock-screen" style="display:none">
+  <div class="lock-logo">Portfolio</div>
+  <div class="lock-sub">株式資産管理</div>
+  <div class="lock-avatar" id="lockAvatar">?</div>
+  <div class="lock-username" id="lockUsername">ゲスト</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot" id="pd0"></div>
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-keypad">
+    <button class="pin-key" onclick="pinKey('1')">1</button>
+    <button class="pin-key" onclick="pinKey('2')">2</button>
+    <button class="pin-key" onclick="pinKey('3')">3</button>
+    <button class="pin-key" onclick="pinKey('4')">4</button>
+    <button class="pin-key" onclick="pinKey('5')">5</button>
+    <button class="pin-key" onclick="pinKey('6')">6</button>
+    <button class="pin-key" onclick="pinKey('7')">7</button>
+    <button class="pin-key" onclick="pinKey('8')">8</button>
+    <button class="pin-key" onclick="pinKey('9')">9</button>
+    <button class="pin-key empty"></button>
+    <button class="pin-key" onclick="pinKey('0')">0</button>
+    <button class="pin-key del" onclick="pinDel()">⌫</button>
+  </div>
+  <div class="lock-hint" id="lockHint">PINを入力してください</div>
+</div>
+
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">Portfolio</div>
+    <div class="logo-sub">株式資産管理</div>
+  </div>
+  <div class="sidebar-profile" id="sidebarProfile" onclick="openSettingsModal()">
+    <div class="profile-avatar" id="sidebarAvatar">?</div>
+    <div class="profile-info">
+      <div class="profile-name" id="sidebarUsername">ゲスト</div>
+      <div class="profile-label">設定</div>
+    </div>
+    <div class="profile-gear">⚙</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">ビュー</div>
+    <button class="pf-all-btn active" id="allBtn" onclick="switchToAll()">
+      <span>◈</span>
+      <span>すべてのポートフォリオ</span>
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">ポートフォリオ</div>
+  </div>
+
+  <div class="pf-list" id="pfList"></div>
+
+  <div class="pf-add-wrap">
+    <button class="btn-pf-add" onclick="openNewPfModal()">＋ 新しいポートフォリオ</button>
+  </div>
+
+  <div class="api-strip">
+    <div class="api-strip-top">
+      <div class="fx-strip-label">TWELVE DATA APIキー</div>
+      <button class="api-help-btn" onclick="toggleApiHelp()" title="取得方法">?</button>
+    </div>
+    <div class="api-input-row">
+      <input type="password" id="tdApiKey" placeholder="キーを貼り付け..." oninput="onApiKeyInput(this.value)" autocomplete="off">
+      <div class="api-status-dot" id="apiStatusDot" title="未設定"></div>
+    </div>
+    <div class="api-help-box" id="apiHelpBox" style="display:none">
+      <ol>
+        <li><a href="https://twelvedata.com/register" target="_blank">twelvedata.com/register</a><br>で無料登録（クレカ不要）</li>
+        <li>ダッシュボードのAPIキーをコピー</li>
+        <li>上の欄に貼り付け</li>
+      </ol>
+      <div style="margin-top:0.4rem;color:var(--muted)">無料: 800回/日・8回/分<br>米国株・ETF・為替に使用<br>日本株はYahoo Financeで補完</div>
+    </div>
+  </div>
+
+  <div class="sync-strip" id="syncStrip">
+    <div class="sync-strip-row">
+      <div class="sync-dot" id="syncDot" title="未接続"></div>
+      <div class="sync-label" id="syncLabel">クラウド同期</div>
+      <div class="sync-time" id="syncTime"></div>
+    </div>
+  </div>
+
+  <div class="fx-strip">
+    <div class="fx-strip-label">USD / JPY レート</div>
+    <div class="fx-row">
+      <input type="number" id="fxInput" step="0.01" value="150.00">
+      <span>円</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="mainArea">
+
+  <div class="topbar">
+    <div class="view-title">
+      <span class="view-name" id="viewName">すべてのポートフォリオ</span>
+      <input class="view-name-input" id="viewNameInput" type="text"
+        onblur="finishRename()" onkeydown="onRenameKey(event)">
+      <button class="rename-btn" id="renameBtn" onclick="startRename()" style="display:none" title="名前を変更">✎</button>
+    </div>
+    <div class="topbar-right">
+      <div class="last-update">更新: <span id="lastUpdate">—</span></div>
+      <button class="btn btn-refresh" id="btnRefresh" onclick="refreshAll()">
+        <span id="spinIcon" style="display:none" class="spin"></span>
+        <span id="refreshLabel">↻ 更新</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SUMMARY STRIP -->
+  <div class="summary" id="summaryGrid">
+    <div class="sum-card">
+      <div class="sum-label">銘柄数</div>
+      <div class="sum-value" id="sumCount">0</div>
+      <div class="sum-sub" id="sumCountSub">銘柄</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">簿価総額</div>
+      <div class="sum-value" id="sumBook">¥ —</div>
+      <div class="sum-sub">取得コスト合計</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">時価総額</div>
+      <div class="sum-value" id="sumMarket">¥ —</div>
+      <div class="sum-sub">現在の評価額</div>
+    </div>
+    <div class="sum-card" id="sumPnlCard">
+      <div class="sum-label">損益合計</div>
+      <div class="sum-value" id="sumPnl">¥ —</div>
+      <div class="sum-sub" id="sumPct">— %</div>
+    </div>
+    <div class="sum-card" id="sumDayCard">
+      <div class="sum-label">前日比</div>
+      <div class="sum-value" id="sumDay">— %</div>
+      <div class="sum-sub">前営業日終値対比</div>
+    </div>
+    <div class="sum-card" id="sumMonCard">
+      <div class="sum-label">月初来</div>
+      <div class="sum-value" id="sumMon">— %</div>
+      <div class="sum-sub" id="sumMonSub">月初からの騰落率</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW (all view) -->
+  <div id="overviewSection" style="display:none">
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- HOLDINGS (single pf view) -->
+  <div id="holdingsSection">
+    <div class="toolbar">
+      <button class="btn btn-add" onclick="openAddHolding()">＋ 銘柄を追加</button>
+      <button class="btn btn-del-pf" onclick="deleteCurrentPf()">このポートフォリオを削除</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>銘柄</th>
+            <th>名称</th>
+            <th>株数</th>
+            <th>取得単価</th>
+            <th class="hide-mobile">取得FX</th>
+            <th>現在値</th>
+            <th class="hide-mobile">簿価(円)</th>
+            <th>時価(円)</th>
+            <th>損益額(円)</th>
+            <th>損益率</th>
+            <th class="hide-mobile">前日比</th>
+            <th class="hide-mobile">月初来</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL: 銘柄 -->
+<div class="overlay" id="holdingOverlay" onclick="closeOnBackdrop(event,'holdingOverlay')">
+  <div class="modal">
+    <div class="modal-title" id="holdingModalTitle">銘柄を追加</div>
+    <div class="field">
+      <label>市場区分</label>
+      <select id="fMarket" onchange="onMarketChange()">
+        <option value="JP">🇯🇵 日本株（東証）</option>
+        <option value="US">🇺🇸 米国株</option>
+        <option value="ETF">📊 ETF（米国上場）</option>
+        <option value="JRETF">📊 ETF（国内上場）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>ティッカー <span style="color:var(--red)">*</span></label>
+      <div class="ticker-input-row">
+        <input id="fSymbol" type="text" placeholder="例: 7203.T" onblur="autoLookup()">
+        <button class="btn-lookup" id="btnLookup" onclick="autoLookup()" type="button" title="銘柄情報を取得">
+          <span id="lookupSpinner" class="spin" style="display:none"></span>
+          <span id="lookupLabel">検索</span>
+        </button>
+      </div>
+      <div class="error-msg" id="errSymbol">入力してください</div>
+      <div class="field-hint" id="symbolHint">例: 7203.T</div>
+      <div class="lookup-status" id="lookupStatus"></div>
+    </div>
+    <div class="field">
+      <label>名称</label>
+      <input id="fName" type="text" placeholder="ティッカー入力後に自動取得">
+    </div>
+    <div class="row-fields">
+      <div class="field">
+        <label>保有株数 <span style="color:var(--red)">*</span></label>
+        <input id="fShares" type="number" step="any" min="0" placeholder="100">
+        <div class="error-msg" id="errShares">正の数を入力</div>
+      </div>
+      <div class="field">
+        <label>取得単価 <span id="costUnit">(円)</span> <span style="color:var(--red)">*</span></label>
+        <input id="fCost" type="number" step="any" min="0" placeholder="1500">
+        <div class="error-msg" id="errCost">正の数を入力</div>
+      </div>
+    </div>
+    <div class="field" id="fxField" style="display:none">
+      <label>取得時 USD/JPY レート</label>
+      <input id="fFx" type="number" step="0.01" min="0" placeholder="150.00">
+      <div class="field-hint">空欄の場合は現在のレートを使用</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeHoldingModal()">キャンセル</button>
+      <button class="btn-submit" onclick="submitHolding()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 新規ポートフォリオ -->
+<div class="overlay" id="pfOverlay" onclick="closeOnBackdrop(event,'pfOverlay')">
+  <div class="modal">
+    <div class="modal-title">新しいポートフォリオ</div>
+    <div class="field">
+      <label>名前 <span style="color:var(--red)">*</span></label>
+      <input id="pfName" type="text" placeholder="例: 長期積立・成長株など" onkeydown="onPfNameKey(event)">
+      <div class="error-msg" id="errPfName">名前を入力してください</div>
+    </div>
+    <div class="field">
+      <label>カラー</label>
+      <div class="color-picker" id="colorPicker"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closePfModal()">キャンセル</button>
+      <button class="btn-submit" onclick="submitNewPf()">作成する</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: 設定 -->
+<div class="overlay" id="settingsOverlay" onclick="closeOnBackdrop(event,'settingsOverlay')">
+  <div class="modal settings-modal">
+    <div class="modal-title">アカウント設定</div>
+
+    <!-- プロフィール -->
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;padding:0.9rem 1rem;background:var(--bg3);border-radius:8px;border:1px solid var(--border2)">
+      <div class="profile-avatar" id="settingsAvatar" style="width:48px;height:48px;font-size:1.3rem">?</div>
+      <div style="flex:1">
+        <div style="font-size:0.78rem;color:var(--text);font-weight:500" id="settingsDisplayName">ゲスト</div>
+        <div style="font-size:0.6rem;color:var(--muted2);margin-top:0.2rem">クリックして名前を変更</div>
+      </div>
+    </div>
+
+    <!-- ユーザー名 -->
+    <div class="settings-section">
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">ユーザー名</div>
+          <div class="settings-row-sub" id="settingsNameSub">未設定</div>
+        </div>
+        <button class="btn-settings-action" onclick="openNameEdit()">変更</button>
+      </div>
+    </div>
+
+    <!-- 名前入力（インライン） -->
+    <div id="nameEditArea" style="display:none;margin-bottom:1rem">
+      <div class="field">
+        <label>新しいユーザー名</label>
+        <input id="newNameInput" type="text" placeholder="例: 田中 太郎" maxlength="20" onkeydown="onNameKey(event)">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.5rem">
+        <button class="btn-cancel" onclick="closeNameEdit()">キャンセル</button>
+        <button class="btn-submit" onclick="saveName()">保存</button>
+      </div>
+    </div>
+
+    <!-- ロック / PIN -->
+    <div class="settings-section">
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">PINロック</div>
+          <div class="settings-row-sub" id="pinStatusSub">無効</div>
+        </div>
+        <span class="settings-row-val" id="pinStatusVal">OFF</span>
+      </div>
+      <div class="settings-row" id="pinSetRow">
+        <div class="settings-row-left">
+          <div class="settings-row-label">PINを設定</div>
+          <div class="settings-row-sub">4桁の数字</div>
+        </div>
+        <button class="btn-settings-action" onclick="openPinSetup('set')">設定する</button>
+      </div>
+      <div class="settings-row" id="pinChangeRow" style="display:none">
+        <div class="settings-row-left">
+          <div class="settings-row-label">PINを変更</div>
+          <div class="settings-row-sub">現在のPINが必要です</div>
+        </div>
+        <button class="btn-settings-action" onclick="openPinSetup('change')">変更</button>
+      </div>
+      <div class="settings-row" id="pinRemoveRow" style="display:none">
+        <div class="settings-row-left">
+          <div class="settings-row-label">PINを解除</div>
+          <div class="settings-row-sub">ロックを無効にします</div>
+        </div>
+        <button class="btn-settings-action danger" onclick="openPinSetup('remove')">解除</button>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:0.5rem">
+      <button class="btn-submit" onclick="closeSettingsModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PIN設定 -->
+<div class="overlay" id="pinSetupOverlay" onclick="closeOnBackdrop(event,'pinSetupOverlay')">
+  <div class="modal" style="max-width:320px">
+    <div class="modal-title" id="pinSetupTitle">PINを設定</div>
+    <div class="pin-setup-wrap">
+      <div style="font-size:0.72rem;color:var(--muted2);margin-bottom:0.2rem" id="pinSetupHint">新しいPIN（4桁）を入力</div>
+      <div class="pin-setup-dots" id="pinSetupDots">
+        <div class="pin-dot" id="spd0"></div>
+        <div class="pin-dot" id="spd1"></div>
+        <div class="pin-dot" id="spd2"></div>
+        <div class="pin-dot" id="spd3"></div>
+      </div>
+      <div class="pin-setup-keypad">
+        <button class="pin-key" onclick="setupKey('1')">1</button>
+        <button class="pin-key" onclick="setupKey('2')">2</button>
+        <button class="pin-key" onclick="setupKey('3')">3</button>
+        <button class="pin-key" onclick="setupKey('4')">4</button>
+        <button class="pin-key" onclick="setupKey('5')">5</button>
+        <button class="pin-key" onclick="setupKey('6')">6</button>
+        <button class="pin-key" onclick="setupKey('7')">7</button>
+        <button class="pin-key" onclick="setupKey('8')">8</button>
+        <button class="pin-key" onclick="setupKey('9')">9</button>
+        <button class="pin-key empty"></button>
+        <button class="pin-key" onclick="setupKey('0')">0</button>
+        <button class="pin-key del" onclick="setupDel()">⌫</button>
+      </div>
+      <div class="pin-setup-hint" id="pinSetupSubHint"></div>
+    </div>
+    <div class="modal-footer" style="margin-top:1rem">
+      <button class="btn-cancel" onclick="closePinSetup()">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const PF_COLORS = [
+  '#e8c547','#4a9eff','#3ddba0','#ff5566','#c084fc',
+  '#fb923c','#38bdf8','#f472b6','#a3e635','#94a3b8'
+];
+const STORE_KEY     = 'pf_portfolios_v4';
+const RATE_KEY      = 'pf_usdjpy_v3';
+const PRICES_KEY    = 'pf_prices_v3';
+const HIST_KEY      = 'pf_hist_v1';     // { symbol: { prev, monthStart } }
+
+// ============================================================
+// STATE
+// ============================================================
+let portfolios    = [];
+let prices        = {};
+let hist          = {};   // { symbol: { prev: price, monthStart: price } }
+let usdJpy        = 150;
+let currentPfId   = null;
+let editHoldingId = null;
+let selectedColor = PF_COLORS[0];
+let refreshTimer  = null;
+
+// ============================================================
+// FIREBASE CONFIG
+// ============================================================
+const FB_CONFIG = {
+  apiKey:            "AIzaSyDoekxdDd8ELlsLzjTwdJuj_4nDSuvglPU",
+  authDomain:        "portfolio-app-3ad5c.firebaseapp.com",
+  databaseURL:       "https://portfolio-app-3ad5c-default-rtdb.firebaseio.com",
+  projectId:         "portfolio-app-3ad5c",
+  storageBucket:     "portfolio-app-3ad5c.firebasestorage.app",
+  messagingSenderId: "511386215308",
+  appId:             "1:511386215308:web:327b7285564a8d4f382ca9",
+};
+const FB_PATH = 'portfolio/data';   // Realtime DB のパス
+
+let fbDatabase = null;   // Firebase Database インスタンス
+let fbRef      = null;   // DB参照
+let fbInited   = false;
+
+// Firebase を非同期で初期化（CDN ESM モジュール）
+async function initFirebase() {
+  try {
+    const { initializeApp }          = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+    const { getDatabase, ref, set, onValue, serverTimestamp }
+                                     = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js');
+    const app    = initializeApp(FB_CONFIG);
+    fbDatabase   = getDatabase(app);
+    fbRef        = ref(fbDatabase, FB_PATH);
+    fbInited     = true;
+    setSyncDot('connected');
+
+    // リアルタイムリスナー: 他デバイスの変更を自動受信
+    onValue(fbRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+      // 受信データをローカルに反映（価格・履歴は除外：デバイス個別で取得）
+      let changed = false;
+      if (data.portfolios) {
+        const remote = JSON.parse(data.portfolios);
+        // タイムスタンプが新しければ上書き
+        if (!data.ts || !fbLastWriteTs || data.ts > fbLastWriteTs + 2000) {
+          portfolios = remote;
+          localStorage.setItem(STORE_KEY, data.portfolios);
+          changed = true;
+        }
+      }
+      if (data.usdJpy) {
+        usdJpy = parseFloat(data.usdJpy) || usdJpy;
+        localStorage.setItem(RATE_KEY, String(usdJpy));
+        document.getElementById('fxInput').value = usdJpy.toFixed(2);
+      }
+      const t = new Date();
+      document.getElementById('syncTime').textContent =
+        `${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`;
+      if (changed) renderAll();
+    }, (err) => {
+      console.warn('Firebase listen error:', err);
+      setSyncDot('error');
+    });
+
+  } catch(e) {
+    console.warn('Firebase init failed:', e);
+    setSyncDot('error');
+  }
+}
+
+let fbLastWriteTs = 0;
+
+// Firebase にデータを書き込む
+async function fbWrite() {
+  if (!fbInited || !fbRef) return;
+  try {
+    const { set } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js');
+    setSyncDot('syncing');
+    fbLastWriteTs = Date.now();
+    await set(fbRef, {
+      portfolios: JSON.stringify(portfolios),
+      usdJpy:     String(usdJpy),
+      ts:         fbLastWriteTs,
+    });
+    setSyncDot('connected');
+    const t = new Date();
+    document.getElementById('syncTime').textContent =
+      `${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`;
+  } catch(e) {
+    console.warn('Firebase write error:', e);
+    setSyncDot('error');
+  }
+}
+
+function setSyncDot(state) {
+  const dot   = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + state;
+  label.textContent = {
+    connected: 'クラウド同期',
+    syncing:   '同期中...',
+    error:     '同期エラー',
+  }[state] || 'クラウド同期';
+  dot.title = { connected:'接続中', syncing:'同期中', error:'エラー' }[state] || '';
+}
+
+// ============================================================
+// STORAGE  (localStorage + Firebase 二重保存)
+// ============================================================
+function loadState() {
+  try { portfolios = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { portfolios = []; }
+  try { prices     = JSON.parse(localStorage.getItem(PRICES_KEY)) || {}; } catch { prices = {}; }
+  try { hist       = JSON.parse(localStorage.getItem(HIST_KEY))   || {}; } catch { hist = {}; }
+  usdJpy = parseFloat(localStorage.getItem(RATE_KEY)) || 150;
+
+  // migrate from previous single-pf version
+  const old = localStorage.getItem('pf_holdings_v3');
+  if (old && portfolios.length === 0) {
+    try {
+      const h = JSON.parse(old);
+      if (h.length > 0) {
+        portfolios.push({ id: genId(), name: 'メインポートフォリオ', color: PF_COLORS[0], holdings: h });
+        savePortfolios();
+      }
+    } catch {}
+  }
+}
+
+// portfolios の保存 → localStorage + Firebase
+function savePortfolios() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(portfolios));
+  fbWrite();   // 非同期でクラウドに書き込み
+}
+function savePrices() { localStorage.setItem(PRICES_KEY, JSON.stringify(prices)); }
+function saveHist()   { localStorage.setItem(HIST_KEY,   JSON.stringify(hist)); }
+function saveRate(r)  {
+  localStorage.setItem(RATE_KEY, String(r));
+  fbWrite();
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function getPf(id) { return portfolios.find(p => p.id === id); }
+
+// ============================================================
+// API KEY MANAGEMENT
+// ============================================================
+const TD_KEY_STORE = 'pf_td_apikey';
+let tdApiKey = '';
+
+function loadApiKey() {
+  tdApiKey = localStorage.getItem(TD_KEY_STORE) || '';
+  if (tdApiKey) {
+    document.getElementById('tdApiKey').value = tdApiKey;
+    setApiDot('ok');
+  }
+}
+function onApiKeyInput(val) {
+  tdApiKey = val.trim();
+  if (tdApiKey) { localStorage.setItem(TD_KEY_STORE, tdApiKey); setApiDot('ok'); }
+  else          { localStorage.removeItem(TD_KEY_STORE); setApiDot('none'); }
+}
+function setApiDot(state) {
+  const dot = document.getElementById('apiStatusDot');
+  dot.className = 'api-status-dot' + (state === 'ok' ? ' ok' : state === 'fail' ? ' fail' : state === 'busy' ? ' busy' : '');
+  dot.title = { ok:'設定済み', fail:'取得失敗', busy:'取得中', none:'未設定' }[state] || '未設定';
+}
+function toggleApiHelp() {
+  const box = document.getElementById('apiHelpBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+// ============================================================
+// PRICE FETCHING  — Twelve Data (米国株/ETF/為替) + Yahoo Finance (日本株) ハイブリッド
+// ============================================================
+
+// --- Twelve Data ---
+// symbol: AAPL / VOO / USD/JPY
+async function fetchTwelveData(symbol) {
+  if (!tdApiKey) return { price: null, name: null };
+  // 為替は USD/JPY 形式 → Twelve Data は forex_pair として /price endpoint
+  const isFx  = symbol.includes('/');
+  const ep    = isFx ? 'price' : 'price';
+  const url   = `https://api.twelvedata.com/${ep}?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(tdApiKey)}`;
+  try {
+    const res  = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    const data = await res.json();
+    if (data.status === 'error' || !data.price) return { price: null, name: null };
+    return { price: parseFloat(data.price), name: data.name || null };
+  } catch { return { price: null, name: null }; }
+}
+
+// Twelve Data quote with name (uses /quote endpoint for richer data)
+async function fetchTwelveDataQuote(symbol) {
+  if (!tdApiKey) return { price: null, name: null };
+  const url = `https://api.twelvedata.com/quote?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(tdApiKey)}`;
+  try {
+    const res  = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    const data = await res.json();
+    if (data.status === 'error' || !data.close) return { price: null, name: null };
+    return {
+      price: parseFloat(data.close),
+      name:  data.name || null,
+    };
+  } catch { return { price: null, name: null }; }
+}
+
+// --- Yahoo Finance (CORSプロキシ経由) ---
+const YF_PROXIES = [
+  u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+  u => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+];
+
+async function fetchYahooRaw(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+  for (const proxyFn of YF_PROXIES) {
+    try {
+      const res = await fetch(proxyFn(url), { signal: AbortSignal.timeout(10000) });
+      if (!res.ok) continue;
+      const raw  = await res.text();
+      let json   = JSON.parse(raw);
+      if (json.contents) json = JSON.parse(json.contents);
+      const meta = json?.chart?.result?.[0]?.meta;
+      if (!meta) continue;
+      return {
+        price: meta.regularMarketPrice ?? null,
+        name:  meta.longName || meta.shortName || null,
+      };
+    } catch { /* next proxy */ }
+  }
+  return { price: null, name: null };
+}
+
+// --- ルーティング ---
+// 市場区分で振り分け:
+//   JP / JRETF  → Yahoo Finance のみ（Twelve Dataは有料のため）
+//   US / ETF    → Twelve Data → 失敗時 Yahoo Finance フォールバック
+//   USDJPY=X    → Twelve Data(USD/JPY) → 失敗時 Yahoo Finance
+function marketOfSymbol(symbol) {
+  // holdings から探す
+  for (const pf of portfolios) {
+    const h = pf.holdings.find(x => x.symbol === symbol);
+    if (h) return h.market;
+  }
+  return null;
+}
+
+async function fetchQuote(symbol) {
+  // 為替
+  if (symbol === 'USDJPY=X') {
+    if (tdApiKey) {
+      const td = await fetchTwelveData('USD/JPY');
+      if (td.price != null) return { price: td.price, name: 'USD/JPY' };
+    }
+    return fetchYahooRaw('USDJPY=X');
+  }
+
+  const market = marketOfSymbol(symbol);
+  const isJP   = market === 'JP' || market === 'JRETF';
+
+  if (!isJP && tdApiKey) {
+    // Twelve Data で取得（米国株・ETF）
+    const td = await fetchTwelveDataQuote(symbol);
+    if (td.price != null) return td;
+    // 失敗したらフォールバック
+  }
+
+  // Yahoo Finance（日本株、またはTD失敗時）
+  return fetchYahooRaw(symbol);
+}
+
+// ============================================================
+// HISTORICAL PRICE FETCHING (前日終値・月初終値)
+// ============================================================
+
+// 月初の最初の営業日の日付文字列を返す (YYYY-MM-DD)
+function monthStartDateStr() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+}
+
+// Twelve Data: 日次時系列 35本取得 → 前日終値・月初終値を抽出
+async function fetchTwelveDataHistory(symbol) {
+  if (!tdApiKey) return null;
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day&outputsize=35&apikey=${encodeURIComponent(tdApiKey)}`;
+  try {
+    const res  = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    const data = await res.json();
+    if (data.status === 'error' || !data.values?.length) return null;
+    // values は降順 (新しい→古い)
+    const values = data.values;
+    // 前営業日終値: 0番目が今日(または最新)の場合 1番目、そうでなければ 0番目
+    // Twelve Dataは当日中はcloseが確定前のことがあるので[1]を前日とする
+    const prev       = values.length > 1 ? parseFloat(values[1].close) : null;
+    // 月初終値: monthStartDateStr以降で最も古いエントリ
+    const msDate     = monthStartDateStr();
+    const msEntries  = values.filter(v => v.datetime >= msDate);
+    const monthStart = msEntries.length > 0
+      ? parseFloat(msEntries[msEntries.length - 1].close)
+      : prev;
+    return { prev, monthStart };
+  } catch { return null; }
+}
+
+// Yahoo Finance: range=1mo で日次データを取得 → 前日・月初を抽出
+async function fetchYahooHistory(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1mo`;
+  for (const proxyFn of YF_PROXIES) {
+    try {
+      const res  = await fetch(proxyFn(url), { signal: AbortSignal.timeout(12000) });
+      if (!res.ok) continue;
+      const raw  = await res.text();
+      let json   = JSON.parse(raw);
+      if (json.contents) json = JSON.parse(json.contents);
+      const result = json?.chart?.result?.[0];
+      if (!result) continue;
+      const timestamps = result.timestamp || [];
+      const closes     = result.indicators?.quote?.[0]?.close || [];
+      if (!timestamps.length) continue;
+
+      // 前日終値: 末尾から2番目の有効値
+      let prev = null;
+      for (let i = closes.length - 2; i >= 0; i--) {
+        if (closes[i] != null) { prev = closes[i]; break; }
+      }
+      // 月初終値: 今月1日以降最初の有効値
+      const msTs = new Date(monthStartDateStr()).getTime() / 1000;
+      let monthStart = null;
+      for (let i = 0; i < timestamps.length; i++) {
+        if (timestamps[i] >= msTs && closes[i] != null) { monthStart = closes[i]; break; }
+      }
+      if (monthStart == null) monthStart = prev;
+      return { prev, monthStart };
+    } catch { /* next proxy */ }
+  }
+  return null;
+}
+
+// ルーティング
+async function fetchHistory(symbol) {
+  const market = marketOfSymbol(symbol);
+  const isJP   = market === 'JP' || market === 'JRETF';
+  if (!isJP && tdApiKey) {
+    const r = await fetchTwelveDataHistory(symbol);
+    if (r) return r;
+  }
+  return fetchYahooHistory(symbol);
+}
+
+// ============================================================
+// BULK REFRESH
+// ============================================================
+async function refreshAll() {
+  const allH = portfolios.flatMap(p => p.holdings);
+  if (allH.length === 0) return;
+  setLoading(true);
+
+  const syms = [...new Set(allH.map(h => h.symbol))];
+
+  // 現在値 + 為替
+  const quoteResults = await Promise.allSettled(
+    [...syms, 'USDJPY=X'].map(s => fetchQuote(s).then(q => ({ s, q })))
+  );
+  quoteResults.forEach(r => {
+    if (r.status !== 'fulfilled') return;
+    const { s, q } = r.value;
+    if (s === 'USDJPY=X') {
+      if (q.price != null) {
+        usdJpy = q.price; saveRate(usdJpy);
+        document.getElementById('fxInput').value = usdJpy.toFixed(2);
+      }
+    } else {
+      if (q.price != null) prices[s] = q.price;
+    }
+  });
+  savePrices();
+
+  // 履歴（前日・月初）— 少し並列数を抑えて順次取得
+  const histResults = await Promise.allSettled(
+    syms.map(s => fetchHistory(s).then(h => ({ s, h })))
+  );
+  histResults.forEach(r => {
+    if (r.status !== 'fulfilled') return;
+    const { s, h } = r.value;
+    if (h) hist[s] = h;
+  });
+  saveHist();
+
+  document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('ja-JP');
+  setLoading(false);
+  renderAll();
+}
+
+function setLoading(on) {
+  document.getElementById('spinIcon').style.display   = on ? 'inline-block' : 'none';
+  document.getElementById('refreshLabel').textContent = on ? '取得中...' : '↻ 更新';
+  document.getElementById('btnRefresh').disabled = on;
+}
+function startAutoRefresh() { clearInterval(refreshTimer); refreshTimer = setInterval(refreshAll, 60000); }
+
+// ============================================================
+// TICKER AUTO-LOOKUP (銘柄名・株価を自動取得)
+// ============================================================
+let lastLookedUp = '';
+
+async function autoLookup() {
+  const sym = document.getElementById('fSymbol').value.trim().toUpperCase();
+  if (!sym || sym === lastLookedUp) return;
+  lastLookedUp = sym;
+
+  const spinner = document.getElementById('lookupSpinner');
+  const label   = document.getElementById('lookupLabel');
+  const status  = document.getElementById('lookupStatus');
+  const nameEl  = document.getElementById('fName');
+  const btn     = document.getElementById('btnLookup');
+
+  spinner.style.display = 'inline-block';
+  label.textContent = '...';
+  btn.disabled = true;
+  status.textContent = '取得中...';
+  status.className = 'lookup-status info';
+
+  // 市場判定（フォームの選択値を使う）
+  const market = document.getElementById('fMarket').value;
+  const isJP   = market === 'JP' || market === 'JRETF';
+  let result;
+
+  if (!isJP && tdApiKey) {
+    result = await fetchTwelveDataQuote(sym);
+  }
+  if (!result || result.price == null) {
+    result = await fetchYahooRaw(sym);
+  }
+
+  spinner.style.display = 'none';
+  label.textContent = '検索';
+  btn.disabled = false;
+
+  if (result.price == null && result.name == null) {
+    status.textContent = '⚠ 銘柄が見つかりません。ティッカーを確認してください。';
+    status.className = 'lookup-status fail';
+    return;
+  }
+
+  if (result.name && (!nameEl.value || nameEl.value === lastLookedUp)) {
+    nameEl.value = result.name;
+  }
+  if (result.price != null) { prices[sym] = result.price; savePrices(); }
+
+  const parts = [];
+  if (result.name)  parts.push(`✓ ${result.name}`);
+  if (result.price != null) parts.push(`現在値: ${result.price.toLocaleString('ja-JP', {maximumFractionDigits: 2})}`);
+  status.textContent = parts.join('　');
+  status.className = 'lookup-status ok';
+}
+
+// ============================================================
+// COMPUTE
+// ============================================================
+function isUSD(h) { return h.market === 'US' || h.market === 'ETF'; }
+function computeRow(h) {
+  const fx        = isUSD(h) ? usdJpy : 1;
+  const costFx    = isUSD(h) ? (h.costFx || usdJpy) : 1;
+  const bookVal   = h.shares * h.costPrice * costFx;
+  const curP      = prices[h.symbol] ?? null;
+  const mktVal    = curP != null ? h.shares * curP * fx : null;
+  const pnl       = mktVal != null ? mktVal - bookVal : null;
+  const pnlPct    = pnl != null && bookVal > 0 ? (pnl / bookVal) * 100 : null;
+
+  // 前日比・月初来（株価ベースで率を計算）
+  const h2        = hist[h.symbol] ?? {};
+  const prevP     = h2.prev ?? null;
+  const msP       = h2.monthStart ?? null;
+  const dayChgPct = curP != null && prevP != null && prevP > 0
+    ? (curP - prevP) / prevP * 100 : null;
+  const monChgPct = curP != null && msP != null && msP > 0
+    ? (curP - msP) / msP * 100 : null;
+
+  return { ...h, curP, bookVal, mktVal, pnl, pnlPct, dayChgPct, monChgPct };
+}
+function sumRows(holdings) {
+  const rows       = holdings.map(computeRow);
+  const totalBook  = rows.reduce((s, r) => s + r.bookVal, 0);
+  const totalMkt   = rows.reduce((s, r) => s + (r.mktVal ?? r.bookVal ?? 0), 0);
+  const totalPnl   = rows.reduce((s, r) => s + (r.pnl ?? 0), 0);
+  const pnlPct     = totalBook > 0 ? (totalPnl / totalBook) * 100 : null;
+
+  // 前日比・月初来: 時価加重平均（時価が取れている銘柄のみ）
+  const mktRows    = rows.filter(r => r.mktVal != null);
+  const totalMktW  = mktRows.reduce((s, r) => s + r.mktVal, 0);
+
+  const dayChgPct = (totalMktW > 0 && mktRows.some(r => r.dayChgPct != null))
+    ? mktRows.reduce((s, r) => s + (r.dayChgPct ?? 0) * r.mktVal, 0) / totalMktW
+    : null;
+  const monChgPct = (totalMktW > 0 && mktRows.some(r => r.monChgPct != null))
+    ? mktRows.reduce((s, r) => s + (r.monChgPct ?? 0) * r.mktVal, 0) / totalMktW
+    : null;
+
+  return { totalBook, totalMkt, totalPnl, pnlPct, dayChgPct, monChgPct, count: rows.length };
+}
+
+// ============================================================
+// FORMAT
+// ============================================================
+function fmt(n, d=0) {
+  if (n == null) return '—';
+  return n.toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtPct(n) { if (n == null) return '—'; return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+function cls(n)    { return n == null ? '' : n >= 0 ? 'gain' : 'loss'; }
+function pnlStr(n) { if (n == null) return '—'; return (n>=0?'+¥ ':'−¥ ')+fmt(Math.abs(n)); }
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll() { renderSidebar(); renderSummary(); renderMain(); }
+
+function renderSidebar() {
+  document.getElementById('allBtn').className = 'pf-all-btn' + (currentPfId===null?' active':'');
+  document.getElementById('pfList').innerHTML = portfolios.map(pf => {
+    const s = sumRows(pf.holdings);
+    return `<div class="pf-item${currentPfId===pf.id?' active':''}" onclick="switchToPf('${pf.id}')">
+      <div class="pf-color-dot" style="background:${pf.color}"></div>
+      <div class="pf-item-name" title="${pf.name}">${pf.name}</div>
+      <div class="pf-item-pnl ${cls(s.totalPnl)}">${pf.holdings.length?fmtPct(s.pnlPct):'—'}</div>
+      <div class="pf-item-actions">
+        <button class="pf-action-btn" onclick="event.stopPropagation();renamePf('${pf.id}')" title="名前変更">✎</button>
+        <button class="pf-action-btn del" onclick="event.stopPropagation();deletePf('${pf.id}')" title="削除">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSummary() {
+  const h = currentPfId ? (getPf(currentPfId)?.holdings||[]) : portfolios.flatMap(p=>p.holdings);
+  const { totalBook, totalMkt, totalPnl, pnlPct, dayChgPct, monChgPct, count } = sumRows(h);
+
+  document.getElementById('sumCount').textContent    = count;
+  document.getElementById('sumCountSub').textContent = currentPfId ? '銘柄' : `銘柄（${portfolios.length} PF）`;
+  document.getElementById('sumBook').textContent     = count ? '¥ '+fmt(totalBook)  : '¥ —';
+  document.getElementById('sumMarket').textContent   = count ? '¥ '+fmt(totalMkt)   : '¥ —';
+
+  const pnlEl = document.getElementById('sumPnl');
+  pnlEl.textContent = count ? pnlStr(totalPnl) : '¥ —';
+  pnlEl.className   = 'sum-value '+(count?cls(totalPnl):'');
+  document.getElementById('sumPct').textContent = fmtPct(pnlPct);
+  document.getElementById('sumPnlCard').className =
+    'sum-card '+(count&&totalPnl>=0?'is-gain':count?'is-loss':'');
+
+  // 前日比
+  const dayEl = document.getElementById('sumDay');
+  dayEl.textContent = dayChgPct != null ? fmtPct(dayChgPct) : '— %';
+  dayEl.className   = 'sum-value '+(dayChgPct!=null?cls(dayChgPct):'');
+  document.getElementById('sumDayCard').className =
+    'sum-card '+(dayChgPct!=null&&dayChgPct>=0?'is-gain':dayChgPct!=null?'is-loss':'');
+
+  // 月初来
+  const now = new Date();
+  const monEl = document.getElementById('sumMon');
+  monEl.textContent = monChgPct != null ? fmtPct(monChgPct) : '— %';
+  monEl.className   = 'sum-value '+(monChgPct!=null?cls(monChgPct):'');
+  document.getElementById('sumMonCard').className =
+    'sum-card '+(monChgPct!=null&&monChgPct>=0?'is-gain':monChgPct!=null?'is-loss':'');
+  document.getElementById('sumMonSub').textContent =
+    `${now.getMonth()+1}月1日からの騰落率`;
+
+  // summaryグリッドの列数を動的調整
+  document.getElementById('summaryGrid').style.gridTemplateColumns =
+    'repeat(6, 1fr)';
+}
+
+function renderMain() {
+  if (currentPfId === null) renderOverview(); else renderHoldings();
+}
+
+function renderOverview() {
+  document.getElementById('overviewSection').style.display  = '';
+  document.getElementById('holdingsSection').style.display  = 'none';
+  const grid = document.getElementById('overviewGrid');
+  if (!portfolios.length) {
+    grid.innerHTML = `<div style="color:var(--muted2);font-size:0.8rem;padding:2rem 0;grid-column:1/-1">
+      ポートフォリオがありません。サイドバー下部の「＋ 新しいポートフォリオ」から作成してください。
+    </div>`;
+    return;
+  }
+  grid.innerHTML = portfolios.map(pf => {
+    const s = sumRows(pf.holdings);
+    return `<div class="ov-card" onclick="switchToPf('${pf.id}')">
+      <div class="ov-card-accent" style="background:${pf.color}"></div>
+      <div class="ov-card-top">
+        <div class="ov-card-name">
+          <span style="width:8px;height:8px;border-radius:50%;background:${pf.color};display:inline-block;flex-shrink:0"></span>
+          ${pf.name}
+        </div>
+        <span class="ov-card-count">${s.count} 銘柄</span>
+      </div>
+      <div class="ov-card-row">
+        <span class="ov-card-row-label">簿価</span>
+        <span class="ov-card-row-val num">${s.count?'¥'+fmt(s.totalBook):'—'}</span>
+      </div>
+      <div class="ov-card-row">
+        <span class="ov-card-row-label">時価</span>
+        <span class="ov-card-row-val num">${s.count?'¥'+fmt(s.totalMkt):'—'}</span>
+      </div>
+      <div class="ov-card-pnl">
+        <span class="ov-pnl-val ${cls(s.totalPnl)}">${s.count?pnlStr(s.totalPnl):'—'}</span>
+        <span class="ov-goto ${cls(s.totalPnl)}">${s.count?fmtPct(s.pnlPct):''} →</span>
+      </div>
+      ${s.count && (s.dayChgPct!=null||s.monChgPct!=null) ? `
+      <div style="display:flex;gap:0.5rem;margin-top:0.6rem;padding-top:0.55rem;border-top:1px solid var(--border)">
+        <div style="flex:1;text-align:center">
+          <div style="font-size:0.55rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.2rem">前日比</div>
+          <div style="font-size:0.82rem;font-family:var(--font-d);font-weight:700" class="${cls(s.dayChgPct)}">${fmtPct(s.dayChgPct)}</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="flex:1;text-align:center">
+          <div style="font-size:0.55rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.2rem">月初来</div>
+          <div style="font-size:0.82rem;font-family:var(--font-d);font-weight:700" class="${cls(s.monChgPct)}">${fmtPct(s.monChgPct)}</div>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderHoldings() {
+  document.getElementById('overviewSection').style.display  = 'none';
+  document.getElementById('holdingsSection').style.display  = '';
+  const pf = getPf(currentPfId);
+  if (!pf) return;
+  const tbody = document.getElementById('tableBody');
+  if (!pf.holdings.length) {
+    tbody.innerHTML = `<tr><td colspan="13"><div class="empty-state">
+      <div class="empty-icon">◈</div>
+      <div class="empty-text">「銘柄を追加」ボタンから保有銘柄を登録してください。</div>
+    </div></td></tr>`;
+    return;
+  }
+  const rows   = pf.holdings.map(computeRow);
+  const maxAbs = Math.max(...rows.map(r => Math.abs(r.pnl??0)), 1);
+  tbody.innerHTML = rows.map(r => {
+    const priceStr = r.curP != null
+      ? (isUSD(r)?`$${fmt(r.curP,2)}`:`¥${fmt(r.curP)}`)
+      : `<span class="price-loading">取得中…</span>`;
+    const barPct = r.pnl != null ? Math.min(Math.abs(r.pnl)/maxAbs*100,100) : 0;
+    const barCol = (r.pnl??0)>=0 ? 'var(--green)' : 'var(--red)';
+    return `<tr>
+      <td><div class="ticker-cell">
+        <span class="ticker-sym">${r.symbol}</span>
+        <span class="ticker-badge badge-${r.market}">${r.market}</span>
+      </div></td>
+      <td><div class="name-cell" title="${r.name}">${r.name||'—'}</div></td>
+      <td class="num">${fmt(r.shares,r.shares%1!==0?4:0)}</td>
+      <td class="num">${isUSD(r)?`$${fmt(r.costPrice,2)}`:`¥${fmt(r.costPrice)}`}</td>
+      <td class="num hide-mobile">${isUSD(r)?fmt(r.costFx||usdJpy,2):'—'}</td>
+      <td class="num">${priceStr}</td>
+      <td class="num hide-mobile">¥${fmt(r.bookVal)}</td>
+      <td class="num">${r.mktVal!=null?'¥'+fmt(r.mktVal):'—'}</td>
+      <td class="num ${cls(r.pnl)}">${r.pnl!=null?(r.pnl>=0?'+¥':'−¥')+fmt(Math.abs(r.pnl)):'—'}</td>
+      <td>
+        <div class="pnl-bar-wrap">
+          <span class="num ${cls(r.pnlPct)}">${fmtPct(r.pnlPct)}</span>
+          <div class="pnl-bar"><div class="pnl-bar-fill" style="width:${barPct}%;background:${barCol}"></div></div>
+        </div>
+      </td>
+      <td class="num hide-mobile ${cls(r.dayChgPct)}">${fmtPct(r.dayChgPct)}</td>
+      <td class="num hide-mobile ${cls(r.monChgPct)}">${fmtPct(r.monChgPct)}</td>
+      <td>
+        <button class="btn-sm" onclick="openEditHolding('${r.id}')">編集</button>
+        <button class="btn-sm del" onclick="deleteHolding('${r.id}')">削除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function switchToAll() {
+  currentPfId = null;
+  document.getElementById('viewName').textContent    = 'すべてのポートフォリオ';
+  document.getElementById('renameBtn').style.display = 'none';
+  closeSidebar(); renderAll();
+}
+function switchToPf(id) {
+  currentPfId = id;
+  const pf = getPf(id);
+  document.getElementById('viewName').textContent    = pf.name;
+  document.getElementById('renameBtn').style.display = '';
+  closeSidebar(); renderAll();
+}
+
+// ============================================================
+// RENAME
+// ============================================================
+function startRename() {
+  const pf = getPf(currentPfId); if (!pf) return;
+  document.getElementById('viewName').style.display      = 'none';
+  document.getElementById('viewNameInput').style.display = '';
+  document.getElementById('viewNameInput').value = pf.name;
+  document.getElementById('viewNameInput').focus();
+  document.getElementById('viewNameInput').select();
+}
+function finishRename() {
+  const inp = document.getElementById('viewNameInput');
+  const val = inp.value.trim();
+  if (val && currentPfId) { const pf=getPf(currentPfId); if(pf){pf.name=val;savePortfolios();} }
+  inp.style.display = 'none';
+  document.getElementById('viewName').style.display = '';
+  document.getElementById('viewName').textContent   = getPf(currentPfId)?.name||'';
+  renderSidebar();
+}
+function onRenameKey(e) {
+  if (e.key==='Enter') e.target.blur();
+  if (e.key==='Escape') { e.target.value=getPf(currentPfId)?.name||''; e.target.blur(); }
+}
+function renamePf(id) {
+  const pf = getPf(id); if (!pf) return;
+  const name = prompt('ポートフォリオ名を変更:', pf.name);
+  if (name?.trim()) {
+    pf.name = name.trim(); savePortfolios();
+    if (currentPfId===id) document.getElementById('viewName').textContent = pf.name;
+    renderSidebar();
+  }
+}
+
+// ============================================================
+// PORTFOLIO CRUD
+// ============================================================
+function openNewPfModal() {
+  document.getElementById('pfName').value = '';
+  document.getElementById('errPfName').classList.remove('show');
+  selectedColor = PF_COLORS[portfolios.length % PF_COLORS.length];
+  renderColorPicker();
+  document.getElementById('pfOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('pfName').focus(), 50);
+}
+function renderColorPicker() {
+  document.getElementById('colorPicker').innerHTML = PF_COLORS.map(c =>
+    `<div class="color-opt${c===selectedColor?' selected':''}" style="background:${c}" onclick="selectColor('${c}')"></div>`
+  ).join('');
+}
+function selectColor(c) { selectedColor=c; renderColorPicker(); }
+function closePfModal()  { document.getElementById('pfOverlay').classList.remove('open'); }
+function submitNewPf() {
+  const name = document.getElementById('pfName').value.trim();
+  if (!name) { document.getElementById('errPfName').classList.add('show'); return; }
+  const pf = { id: genId(), name, color: selectedColor, holdings: [] };
+  portfolios.push(pf); savePortfolios();
+  closePfModal(); switchToPf(pf.id);
+}
+function onPfNameKey(e) { if (e.key==='Enter') submitNewPf(); }
+
+function deleteCurrentPf() { if (currentPfId) deletePf(currentPfId); }
+function deletePf(id) {
+  const pf = getPf(id); if (!pf) return;
+  if (!confirm(`「${pf.name}」を削除しますか？\n（保有銘柄もすべて削除されます）`)) return;
+  portfolios = portfolios.filter(p => p.id !== id);
+  savePortfolios(); switchToAll();
+}
+
+// ============================================================
+// HOLDING MODAL
+// ============================================================
+function openAddHolding() {
+  if (!currentPfId) return;
+  editHoldingId = null;
+  lastLookedUp  = '';
+  document.getElementById('holdingModalTitle').textContent = '銘柄を追加';
+  ['fSymbol','fName','fShares','fCost','fFx'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('fMarket').value = 'JP';
+  document.getElementById('lookupStatus').textContent = '';
+  document.getElementById('lookupStatus').className   = 'lookup-status';
+  clearHoldingErrors(); onMarketChange();
+  document.getElementById('holdingOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('fSymbol').focus(), 50);
+}
+function openEditHolding(id) {
+  const pf = getPf(currentPfId); if (!pf) return;
+  const h  = pf.holdings.find(x => x.id===id); if (!h) return;
+  editHoldingId = id;
+  lastLookedUp  = h.symbol;
+  document.getElementById('holdingModalTitle').textContent = '銘柄を編集';
+  document.getElementById('fMarket').value  = h.market;
+  document.getElementById('fSymbol').value  = h.symbol;
+  document.getElementById('fName').value    = h.name||'';
+  document.getElementById('fShares').value  = h.shares;
+  document.getElementById('fCost').value    = h.costPrice;
+  document.getElementById('fFx').value      = h.costFx||'';
+  document.getElementById('lookupStatus').textContent = '';
+  document.getElementById('lookupStatus').className   = 'lookup-status';
+  clearHoldingErrors(); onMarketChange();
+  document.getElementById('holdingOverlay').classList.add('open');
+}
+function closeHoldingModal() { document.getElementById('holdingOverlay').classList.remove('open'); }
+function closeOnBackdrop(e,id) { if (e.target.id===id) document.getElementById(id).classList.remove('open'); }
+
+function onMarketChange() {
+  const m = document.getElementById('fMarket').value;
+  const u = m==='US'||m==='ETF';
+  document.getElementById('fxField').style.display = u?'block':'none';
+  document.getElementById('costUnit').textContent  = u?'(USD)':'(円)';
+  document.getElementById('symbolHint').textContent = {
+    JP:'Yahoo Finance形式（例: 7203.T, 6758.T）',
+    US:'ティッカー（例: AAPL, TSLA）',
+    ETF:'米国ETFティッカー（例: VOO, VTI, QQQ）',
+    JRETF:'コード+.T（例: 1306.T, 2559.T）'
+  }[m]||'';
+}
+function clearHoldingErrors() {
+  ['errSymbol','errShares','errCost'].forEach(id => document.getElementById(id).classList.remove('show'));
+}
+function submitHolding() {
+  clearHoldingErrors();
+  let ok=true;
+  const sym    = document.getElementById('fSymbol').value.trim().toUpperCase();
+  const name   = document.getElementById('fName').value.trim();
+  const shares = parseFloat(document.getElementById('fShares').value);
+  const cost   = parseFloat(document.getElementById('fCost').value);
+  const fx     = parseFloat(document.getElementById('fFx').value)||null;
+  const market = document.getElementById('fMarket').value;
+  if (!sym)             { document.getElementById('errSymbol').classList.add('show'); ok=false; }
+  if (!shares||shares<=0) { document.getElementById('errShares').classList.add('show'); ok=false; }
+  if (!cost||cost<=0)   { document.getElementById('errCost').classList.add('show'); ok=false; }
+  if (!ok) return;
+  const pf = getPf(currentPfId); if (!pf) return;
+  const entry = {
+    id: editHoldingId||genId(), symbol:sym, name:name||sym,
+    market, shares, costPrice:cost,
+    costFx: isUSD({market}) ? (fx||usdJpy) : null
+  };
+  if (editHoldingId) {
+    pf.holdings = pf.holdings.map(h => h.id===editHoldingId?entry:h);
+  } else {
+    pf.holdings.push(entry);
+  }
+  savePortfolios(); closeHoldingModal(); renderAll();
+  if (!prices[sym]) {
+    fetchYahoo(sym).then(p => { if(p!=null){prices[sym]=p;savePrices();renderAll();} });
+  }
+}
+function deleteHolding(id) {
+  if (!confirm('この銘柄を削除しますか？')) return;
+  const pf=getPf(currentPfId); if(!pf) return;
+  pf.holdings=pf.holdings.filter(h=>h.id!==id);
+  savePortfolios(); renderAll();
+}
+
+// ============================================================
+// FX & MOBILE
+// ============================================================
+document.getElementById('fxInput').addEventListener('input', function() {
+  const v=parseFloat(this.value);
+  if(!isNaN(v)&&v>0){usdJpy=v;saveRate(v);renderAll();}
+});
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+function closeSidebar()  { document.getElementById('sidebar').classList.remove('open'); }
+
+
+// ============================================================
+// ACCOUNT: ストレージキー
+// ============================================================
+const ACC_KEY    = 'pf_account_v1';   // { username }
+const PIN_KEY    = 'pf_pin_v1';       // ハッシュ(PIN) or ''
+
+// ── シンプルハッシュ（セキュリティはローカル用途レベル）
+async function hashPin(pin) {
+  const buf  = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pf_salt_' + pin));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ── アカウント状態
+let acUsername  = '';
+let pinEnabled  = false;
+
+function loadAccount() {
+  try {
+    const a = JSON.parse(localStorage.getItem(ACC_KEY)) || {};
+    acUsername = a.username || '';
+  } catch { acUsername = ''; }
+  pinEnabled = !!localStorage.getItem(PIN_KEY);
+}
+function saveAccount() {
+  localStorage.setItem(ACC_KEY, JSON.stringify({ username: acUsername }));
+}
+function initials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  return name.slice(0,2).toUpperCase();
+}
+
+// ── プロフィール表示を更新
+function renderProfile() {
+  const disp  = acUsername || 'ゲスト';
+  const init  = acUsername ? initials(acUsername) : '?';
+  // サイドバー
+  document.getElementById('sidebarUsername').textContent = disp;
+  document.getElementById('sidebarAvatar').textContent   = init;
+  // 設定モーダル内
+  document.getElementById('settingsDisplayName').textContent = disp;
+  document.getElementById('settingsAvatar').textContent      = init;
+  document.getElementById('settingsNameSub').textContent     = acUsername || '未設定';
+  // ロック画面
+  document.getElementById('lockAvatar').textContent   = init;
+  document.getElementById('lockUsername').textContent = disp;
+  // PIN状態
+  document.getElementById('pinStatusVal').textContent  = pinEnabled ? 'ON' : 'OFF';
+  document.getElementById('pinStatusSub').textContent  = pinEnabled ? '有効（起動時にロック）' : '無効';
+  document.getElementById('pinSetRow').style.display    = pinEnabled ? 'none'  : '';
+  document.getElementById('pinChangeRow').style.display = pinEnabled ? ''      : 'none';
+  document.getElementById('pinRemoveRow').style.display = pinEnabled ? ''      : 'none';
+}
+
+// ============================================================
+// LOCK SCREEN
+// ============================================================
+let pinInput = '';
+const PIN_LEN = 4;
+
+function showLockScreen() {
+  pinInput = '';
+  updatePinDots('pin');
+  document.getElementById('lockHint').textContent = 'PINを入力してください';
+  document.getElementById('lockScreen').style.display = 'flex';
+}
+function hideLockScreen() {
+  document.getElementById('lockScreen').style.display = 'none';
+}
+
+function updatePinDots(mode) {
+  const prefix = mode === 'pin' ? 'pd' : 'spd';
+  const len    = mode === 'pin' ? PIN_LEN : setupPin.length;
+  const input  = mode === 'pin' ? pinInput : setupPin;
+  for (let i = 0; i < PIN_LEN; i++) {
+    const el = document.getElementById(prefix + i);
+    if (!el) continue;
+    el.className = 'pin-dot' + (i < input.length ? ' filled' : '');
+  }
+}
+
+function pinKey(k) {
+  if (pinInput.length >= PIN_LEN) return;
+  pinInput += k;
+  updatePinDots('pin');
+  if (pinInput.length === PIN_LEN) verifyPin();
+}
+function pinDel() {
+  pinInput = pinInput.slice(0, -1);
+  updatePinDots('pin');
+}
+
+async function verifyPin() {
+  const stored = localStorage.getItem(PIN_KEY);
+  const hashed = await hashPin(pinInput);
+  if (hashed === stored) {
+    hideLockScreen();
+  } else {
+    // エラーアニメーション
+    for (let i = 0; i < PIN_LEN; i++) {
+      const el = document.getElementById('pd' + i);
+      if (el) el.className = 'pin-dot error';
+    }
+    document.getElementById('lockHint').textContent = '❌ PINが違います';
+    setTimeout(() => {
+      pinInput = '';
+      updatePinDots('pin');
+      document.getElementById('lockHint').textContent = 'もう一度入力してください';
+    }, 700);
+  }
+}
+
+// キーボード対応（ロック画面）
+document.addEventListener('keydown', e => {
+  if (document.getElementById('lockScreen').style.display !== 'none') {
+    if (e.key >= '0' && e.key <= '9') pinKey(e.key);
+    if (e.key === 'Backspace') pinDel();
+  }
+});
+
+// ============================================================
+// SETTINGS MODAL
+// ============================================================
+function openSettingsModal() {
+  renderProfile();
+  closeNameEdit();
+  document.getElementById('settingsOverlay').classList.add('open');
+}
+function closeSettingsModal() {
+  document.getElementById('settingsOverlay').classList.remove('open');
+}
+
+// ── ユーザー名編集
+function openNameEdit() {
+  document.getElementById('newNameInput').value = acUsername;
+  document.getElementById('nameEditArea').style.display = '';
+  setTimeout(() => document.getElementById('newNameInput').focus(), 50);
+}
+function closeNameEdit() {
+  document.getElementById('nameEditArea').style.display = 'none';
+}
+function saveName() {
+  const val = document.getElementById('newNameInput').value.trim();
+  acUsername = val;
+  saveAccount();
+  renderProfile();
+  closeNameEdit();
+}
+function onNameKey(e) { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') closeNameEdit(); }
+
+// ============================================================
+// PIN SETUP / CHANGE / REMOVE
+// ============================================================
+// mode: 'set' | 'change' | 'remove'
+let pinSetupMode   = 'set';
+let setupPin       = '';
+let setupPinFirst  = '';   // 確認用（2回入力）
+let setupStep      = 0;    // 0=入力中 / 1=確認中 / 2=現PIN確認中(change/remove)
+
+function openPinSetup(mode) {
+  pinSetupMode  = mode;
+  setupPin      = '';
+  setupPinFirst = '';
+  setupStep     = (mode === 'change' || mode === 'remove') ? 2 : 0;
+  document.getElementById('pinSetupOverlay').classList.add('open');
+  updateSetupUI();
+}
+function closePinSetup() {
+  document.getElementById('pinSetupOverlay').classList.remove('open');
+  setupPin = ''; setupPinFirst = ''; setupStep = 0;
+}
+
+function updateSetupUI() {
+  updatePinDots('setup');
+  const titleMap = { set:'PINを設定', change:'PINを変更', remove:'PINを解除' };
+  document.getElementById('pinSetupTitle').textContent = titleMap[pinSetupMode];
+  if (setupStep === 2) {
+    document.getElementById('pinSetupHint').textContent    = '現在のPINを入力';
+    document.getElementById('pinSetupSubHint').textContent = '';
+  } else if (setupStep === 0) {
+    document.getElementById('pinSetupHint').textContent    = pinSetupMode === 'set' ? '新しいPIN（4桁）を入力' : '新しいPINを入力';
+    document.getElementById('pinSetupSubHint').textContent = '';
+  } else {
+    document.getElementById('pinSetupHint').textContent    = 'もう一度入力して確認';
+    document.getElementById('pinSetupSubHint').textContent = '';
+  }
+}
+
+function setupKey(k) {
+  if (setupPin.length >= PIN_LEN) return;
+  setupPin += k;
+  updatePinDots('setup');
+  if (setupPin.length === PIN_LEN) {
+    setTimeout(() => handleSetupComplete(), 150);
+  }
+}
+function setupDel() {
+  setupPin = setupPin.slice(0, -1);
+  updatePinDots('setup');
+}
+
+async function handleSetupComplete() {
+  if (setupStep === 2) {
+    // 現PIN確認
+    const stored = localStorage.getItem(PIN_KEY);
+    const hashed = await hashPin(setupPin);
+    if (hashed !== stored) {
+      showSetupError('❌ PINが違います');
+      return;
+    }
+    if (pinSetupMode === 'remove') {
+      localStorage.removeItem(PIN_KEY);
+      pinEnabled = false;
+      renderProfile();
+      closePinSetup();
+      closeSettingsModal();
+      openSettingsModal();
+      return;
+    }
+    // changeの場合 → 新PIN入力へ
+    setupPin = ''; setupStep = 0;
+    updateSetupUI();
+    return;
+  }
+
+  if (setupStep === 0) {
+    // 1回目入力完了 → 確認入力へ
+    setupPinFirst = setupPin;
+    setupPin = ''; setupStep = 1;
+    updateSetupUI();
+    return;
+  }
+
+  // 確認入力完了 → 一致確認
+  if (setupPin !== setupPinFirst) {
+    showSetupError('❌ PINが一致しません');
+    setupPinFirst = ''; setupPin = ''; setupStep = 0;
+    return;
+  }
+
+  const hashed = await hashPin(setupPin);
+  localStorage.setItem(PIN_KEY, hashed);
+  pinEnabled = true;
+  renderProfile();
+  closePinSetup();
+  closeSettingsModal();
+  openSettingsModal();
+}
+
+function showSetupError(msg) {
+  for (let i = 0; i < PIN_LEN; i++) {
+    const el = document.getElementById('spd' + i);
+    if (el) el.className = 'pin-dot error';
+  }
+  document.getElementById('pinSetupSubHint').textContent = msg;
+  document.getElementById('pinSetupSubHint').style.color = 'var(--red)';
+  setTimeout(() => {
+    setupPin = '';
+    updatePinDots('setup');
+    document.getElementById('pinSetupSubHint').style.color = '';
+  }, 700);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+loadApiKey();
+loadAccount();
+document.getElementById('fxInput').value = usdJpy.toFixed(2);
+renderProfile();
+renderAll();
+// ロック画面チェック
+if (pinEnabled) { showLockScreen(); }
+// Firebase 初期化（非同期・バックグラウンドで接続）
+initFirebase();
+refreshAll().then(()=>startAutoRefresh());
+</script>
+</body>
+</html>
